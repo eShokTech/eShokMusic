@@ -84,3 +84,12 @@ Reproductor de música local para Android. Experiencia premium, minimalista, geo
 - Línea de tiempo ondulada con estrella polar flotante y efecto de brillo animado.
 - Controles rediseñados con superficies circulares y jerarquía visual nueva.
 - El mini reproductor reutiliza la carátula del tema actual.
+
+
+## 0.1.0.009
+
+- Se elimina el bloque alto de bienvenida para liberar espacio a la biblioteca.
+- Nuevo banner compacto de aurora boreal animada en la pantalla principal.
+- La estrella polar queda anclada exactamente sobre la curva ondulada de progreso.
+- Encabezado del reproductor simétrico y centrado, sin el destello superior derecho.
+- Controles anterior, siguiente y saltos de 10 segundos rediseñados para combinar con el botón principal.
