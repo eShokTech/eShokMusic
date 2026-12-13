@@ -266,22 +266,26 @@ private fun MusicLibraryScreen(controller: Player?) {
         }
 
         Spacer(Modifier.height(17.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Canciones", "Álbumes", "Carpetas").forEachIndexed { index, label ->
                 val selected = selectedTab == index
                 Box(
-                    Modifier.clip(RoundedCornerShape(12.dp)).background(if (selected) Violet else Panel)
+                    Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                        .background(if (selected) Violet else Panel)
                         .clickable {
                             selectedTab = index
                             selectedAlbumId = null
                             selectedFolder = null
-                        }.padding(horizontal = 15.dp, vertical = 10.dp)
+                        }.padding(horizontal = 4.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(label, color = if (selected) Color.White else Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(label, color = if (selected) Color.White else Muted, fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Spacer(Modifier.weight(1f))
-            Text("${tracks.size} pistas", color = Muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterVertically))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.End) {
+            Text("${tracks.size} pistas", color = Muted, fontSize = 9.sp)
         }
 
         if (selectedAlbumId != null || selectedFolder != null) {
