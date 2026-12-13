@@ -164,12 +164,14 @@ private fun MusicLibraryScreen(controller: Player?) {
 
     DisposableEffect(controller) {
         val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
+            override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing; hasMediaItem = (controller?.mediaItemCount ?: 0) > 0 }
+            override fun onPlaybackStateChanged(playbackState: Int) { hasMediaItem = (controller?.mediaItemCount ?: 0) > 0 }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 currentTitle = mediaMetadata.title?.toString() ?: "Audio sin título"
                 currentArtist = mediaMetadata.artist?.toString() ?: "Artista desconocido"
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                hasMediaItem = mediaItem != null || (controller?.mediaItemCount ?: 0) > 0
                 currentTitle = mediaItem?.mediaMetadata?.title?.toString() ?: "Audio sin título"
                 currentArtist = mediaItem?.mediaMetadata?.artist?.toString() ?: "Artista desconocido"
             }
@@ -214,6 +216,9 @@ private fun MusicLibraryScreen(controller: Player?) {
                 .build()
         }
         if (mediaItems.isNotEmpty()) {
+            hasMediaItem = true
+            currentTitle = track.title
+            currentArtist = track.artist
             player.setMediaItems(mediaItems, startIndex, 0L)
             player.prepare()
             player.play()
@@ -342,7 +347,7 @@ private fun MusicLibraryScreen(controller: Player?) {
             }
         }
 
-        if (controller != null && controller.mediaItemCount > 0) {
+        if (controller != null && hasMediaItem) {
             PlayerDock(
                 title = currentTitle, artist = currentArtist, isPlaying = isPlaying,
                 position = position, duration = duration,
@@ -356,7 +361,7 @@ private fun MusicLibraryScreen(controller: Player?) {
         Spacer(Modifier.height(12.dp))
     }
 
-    if (showFullPlayer && controller != null && controller.mediaItemCount > 0) {
+    if (showFullPlayer && controller != null && hasMediaItem) {
         FullPlayerScreen(
             title = currentTitle,
             artist = currentArtist,
