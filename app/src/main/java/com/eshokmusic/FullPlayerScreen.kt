@@ -120,14 +120,10 @@ internal fun FullPlayerScreen(
                         Text("DESLIZA HACIA ABAJO", color = PlayerMuted, fontSize = 7.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("REPRODUCIENDO", color = PlayerLilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.2.sp)
-                        Text("eShokMusic", color = PlayerMuted, fontSize = 11.sp)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text("✦", color = PlayerLilac, fontSize = 19.sp)
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("REPRODUCIENDO", color = PlayerLilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.2.sp)
+                    Spacer(Modifier.height(3.dp))
+                    Text("eShokMusic", color = PlayerMuted, fontSize = 11.sp)
                 }
 
                 Spacer(Modifier.weight(if (compact) 0.18f else 0.42f))
@@ -222,11 +218,6 @@ internal fun PolarTimeline(
         animationSpec = infiniteRepeatable(animation = tween(760), repeatMode = RepeatMode.Reverse),
         label = "polarGlow"
     )
-    val drift by transition.animateFloat(
-        initialValue = -1f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(1500), repeatMode = RepeatMode.Reverse),
-        label = "polarDrift"
-    )
     Canvas(
         modifier.height(height)
             .pointerInput(duration) {
@@ -243,7 +234,6 @@ internal fun PolarTimeline(
         val centerY = size.height / 2f
         val inset = 10.dp.toPx()
         val trackWidth = size.width - inset * 2
-        val dockY = centerY + 4.dp.toPx()
         val wave = Path()
         val segments = 80
         for (i in 0..segments) {
@@ -262,8 +252,9 @@ internal fun PolarTimeline(
         }
         if (progress > 0f) drawPath(played, Brush.horizontalGradient(listOf(PlayerViolet, PlayerLilac)), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
         val starX = (inset + trackWidth * progress).coerceIn(inset, size.width - inset)
-        val starY = dockY + drift * 1.1f.dp.toPx()
-        drawLine(PlayerLilac.copy(alpha = 0.28f), androidx.compose.ui.geometry.Offset(starX, centerY), androidx.compose.ui.geometry.Offset(starX, starY), strokeWidth = 1.dp.toPx())
+        val starSegment = (progress * segments).toInt().coerceIn(0, segments)
+        val starY = centerY + sin(starSegment * 0.19f) * 2.2f.dp.toPx()
+        drawLine(PlayerLilac.copy(alpha = 0.28f), androidx.compose.ui.geometry.Offset(starX, starY - 9.dp.toPx()), androidx.compose.ui.geometry.Offset(starX, starY), strokeWidth = 1.dp.toPx())
         drawCircle(PlayerLilac.copy(alpha = glow * 0.18f), radius = 16.dp.toPx(), center = androidx.compose.ui.geometry.Offset(starX, starY))
         drawCircle(PlayerLilac.copy(alpha = glow * 0.22f), radius = 10.dp.toPx(), center = androidx.compose.ui.geometry.Offset(starX, starY))
         val star = Path()
