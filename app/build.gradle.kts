@@ -12,8 +12,8 @@ android {
         applicationId = "com.eshokmusic"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.0.003"
+        versionCode = 4
+        versionName = "0.1.0.004"
     }
 
     buildFeatures { compose = true }
@@ -23,9 +23,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
+    kotlinOptions { jvmTarget = "17" }
 }
 
 dependencies {
