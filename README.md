@@ -3,55 +3,48 @@
 Reproductor de música local para Android. Experiencia premium, minimalista, geométrica y sin publicidad.
 
 ## Identidad
-
-- Tema oscuro: negro profundo y superficies grafito.
+- Tema oscuro, negro profundo y superficies grafito.
 - Violeta principal: `#6C4AB6`.
 - Violeta claro: `#CBB9E8`.
-- Geometría distintiva, espacios limpios y controles directos.
+- Diseños geométricos distintivos, espacios limpios y controles directos.
 
 ## Plataforma
-
 - Android 10 o superior (API 29).
 - Kotlin + Jetpack Compose.
 - Java 17.
 - AndroidX Media3 / ExoPlayer.
-- MediaSession para integración con controles multimedia del sistema.
+- MediaSession para controles multimedia del sistema.
+- MediaStore para indexar la biblioteca local.
 
-## Roadmap
-
-- **Fase 0:** arquitectura y base Android.
-- **Fase 1:** motor de reproducción, servicio multimedia y controles.
-- **Fase 2:** biblioteca local, MediaStore y navegación.
-- **Fase 3:** cola, listas, búsqueda y persistencia.
+## Versiones y roadmap
+- **0.1.0.001:** arquitectura Android y primera base visual.
+- **0.1.0.002:** motor Media3, MediaSession y controles de reproducción.
+- **0.1.0.003:** biblioteca local con MediaStore, canciones, álbumes, carpetas y búsqueda.
+- **Fase 3:** cola avanzada, listas de reproducción y persistencia de sesión.
 - **Fase 4:** ecualizador y visualizador.
 - **Fase 5:** letras LRC y crossfade.
 - **Fase 6:** pruebas en dispositivos, optimización y publicación.
 
-## Estado de la versión 0.1.0.002
+## Estado de 0.1.0.003
 
-### Fase 0
-- Estructura Android con Kotlin y Jetpack Compose.
-- Tema oscuro premium y marca geométrica inicial.
-- Configuración Gradle, Java 17 y Android API 29+.
+### Biblioteca local
+- Solicitud de permiso de audio adecuada a Android 10-12 y Android 13+.
+- Escaneo de música local con MediaStore en hilo de fondo.
+- Listado de canciones con título, artista, álbum y duración.
+- Vistas agrupadas por álbum y carpeta.
+- Búsqueda por canción, artista y álbum.
+- Acción manual para volver a escanear.
+- Reproducción de una canción y creación de cola con los resultados filtrados.
+- Mini reproductor persistente en la pantalla de biblioteca, con anterior, siguiente, play/pause y progreso.
+- Identidad geométrica violeta para portadas sin arte disponible.
 
-### Fase 1
+### Reproducción
 - Motor AndroidX Media3 / ExoPlayer.
-- `MediaSessionService` para reproducción fuera de la pantalla principal.
-- Integración de sesión multimedia con notificación y controles del sistema.
-- Gestión automática de audio focus.
-- Pausa al desconectar auriculares o cambiar la salida de audio.
-- Wake mode local para mantener la reproducción durante la pantalla apagada.
-- Selector del sistema para abrir archivos `audio/*`.
-- Permiso persistente de lectura del archivo seleccionado.
-- Reproducir, pausar, buscar posición y saltar 10 segundos.
-- Indicador de progreso y duración.
-
-## Alcance que sigue pendiente
-
-La selección individual de archivos ya permite probar el motor. La biblioteca automática con MediaStore, navegación real por canciones/álbumes/carpetas, cola de reproducción y recuperación de la última sesión corresponden a las fases 2 y 3.
+- Servicio MediaSession en segundo plano.
+- Controles del sistema, gestión de audio focus y pausa al desconectar auriculares.
+- Selector manual de archivos incorporado en la versión anterior.
 
 ## Principios
-
 1. Reproducción local como función central y sin conexión.
 2. Sin publicidad ni telemetría innecesaria.
 3. Arquitectura modular y pruebas para la lógica importante.
