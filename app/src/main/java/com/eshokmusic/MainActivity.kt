@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,6 +104,7 @@ private val Muted = Color(0xFF918B9D)
 
 @Composable
 private fun MusicHomeScreen(controller: Player?) {
+    val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
     var isPlaying by remember(controller) { mutableStateOf(controller?.isPlaying == true) }
     var title by remember(controller) { mutableStateOf("Nada está sonando") }
@@ -147,7 +149,7 @@ private fun MusicHomeScreen(controller: Player?) {
     ) { uri: Uri? ->
         if (uri != null && controller != null) {
             runCatching {
-                contentResolver.takePersistableUriPermission(
+                context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
