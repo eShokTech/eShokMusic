@@ -503,11 +503,7 @@ private fun PlayerDock(
             .clickable(onClick = onExpand).padding(horizontal = 13.dp, vertical = 11.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFB18DEB), Color(0xFF65439C)))),
-                contentAlignment = Alignment.Center) {
-                Text("♫", color = Color.White, fontSize = 24.sp)
-            }
+            AnimatedAlbumArtwork(artworkUri, 43.dp, isPlaying)
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text("REPRODUCIENDO AHORA", color = SoftViolet, fontSize = 7.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(3.dp))
