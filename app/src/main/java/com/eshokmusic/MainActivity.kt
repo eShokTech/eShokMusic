@@ -1,8 +1,12 @@
 package com.eshokmusic
 
+import android.content.ComponentName
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,12 +22,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,9 +42,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.eshokmusic.playback.MusicPlaybackService
 import com.eshokmusic.ui.theme.EShokMusicTheme
+import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+    private val controllerState = mutableStateOf<MediaController?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -44,10 +65,32 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = Color(0xFF0B0A0F)
                 ) {
-                    MusicHomeScreen()
+                    MusicHomeScreen(controller = controllerState.value)
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val token = SessionToken(this, ComponentName(this, MusicPlaybackService::class.java))
+        val future = MediaController.Builder(this, token).buildAsync()
+        controllerFuture = future
+        future.addListener(
+            {
+                runCatching { future.get() }.onSuccess { controller ->
+                    controllerState.value = controller
+                }
+            },
+            ContextCompat.getMainExecutor(this)
+        )
+    }
+
+    override fun onStop() {
+        controllerFuture?.let(MediaController::releaseFuture)
+        controllerFuture = null
+        controllerState.value = null
+        super.onStop()
     }
 }
 
@@ -58,8 +101,70 @@ private val SoftViolet = Color(0xFFCBB9E8)
 private val Muted = Color(0xFF918B9D)
 
 @Composable
-private fun MusicHomeScreen() {
+private fun MusicHomeScreen(controller: Player?) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var isPlaying by remember(controller) { mutableStateOf(controller?.isPlaying == true) }
+    var title by remember(controller) { mutableStateOf("Nada está sonando") }
+    var artist by remember(controller) { mutableStateOf("Selecciona un archivo de audio") }
+    var duration by remember(controller) { mutableFloatStateOf(0f) }
+    var position by remember(controller) { mutableFloatStateOf(0f) }
+
+    DisposableEffect(controller) {
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+            }
+
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                title = mediaMetadata.title?.toString() ?: "Audio sin título"
+                artist = mediaMetadata.artist?.toString() ?: "Archivo local"
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                duration = controller?.duration?.takeIf { it > 0 }?.toFloat() ?: 0f
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                title = mediaItem?.mediaMetadata?.title?.toString() ?: "Audio sin título"
+                artist = mediaItem?.mediaMetadata?.artist?.toString() ?: "Archivo local"
+            }
+        }
+        controller?.addListener(listener)
+        onDispose { controller?.removeListener(listener) }
+    }
+
+    LaunchedEffect(controller) {
+        while (true) {
+            position = controller?.currentPosition?.coerceAtLeast(0L)?.toFloat() ?: 0f
+            duration = controller?.duration?.takeIf { it > 0 }?.toFloat() ?: 0f
+            delay(400)
+        }
+    }
+
+    val audioPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null && controller != null) {
+            val displayName = uri.lastPathSegment
+                ?.substringAfterLast('/')
+                ?.substringAfterLast(':')
+                ?.substringBeforeLast('.')
+                ?.ifBlank { "Audio local" }
+                ?: "Audio local"
+            val item = MediaItem.Builder()
+                .setUri(uri)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(displayName)
+                        .setArtist("Archivo local")
+                        .build()
+                )
+                .build()
+            controller.setMediaItem(item)
+            controller.prepare()
+            controller.play()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -75,101 +180,137 @@ private fun MusicHomeScreen() {
                 Text("TU MÚSICA. TU ESPACIO.", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("0.1.0.001", color = Muted, fontSize = 10.sp)
+            Text("0.1.0.002", color = Muted, fontSize = 10.sp)
         }
 
-        Spacer(Modifier.height(34.dp))
-        Text("TU COLECCIÓN", color = SoftViolet, fontSize = 10.sp, letterSpacing = 2.4.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(30.dp))
+        Text("REPRODUCTOR", color = SoftViolet, fontSize = 10.sp, letterSpacing = 2.4.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(7.dp))
-        Text("El sonido
-es tuyo.", color = Color.White, fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(24.dp))
+        Text("El sonido\nes tuyo.", color = Color.White, fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(22.dp))
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(176.dp)
+                .height(190.dp)
                 .clip(RoundedCornerShape(26.dp))
                 .background(Panel)
                 .border(1.dp, Color(0xFF30283C), RoundedCornerShape(26.dp))
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 26.dp)
-                    .size(124.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(Violet.copy(alpha = 0.16f))
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(78.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Violet)
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(Panel)
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(20.dp)
-                        .background(SoftViolet, RoundedCornerShape(5.dp))
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 22.dp)
-            ) {
-                Text("LISTO PARA SONAR", color = SoftViolet, fontSize = 9.sp, letterSpacing = 1.8.sp)
-                Spacer(Modifier.height(9.dp))
-                Text("Tu biblioteca,
-a un toque.", color = Color.White, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(12.dp))
-                Text("MÚSICA LOCAL · SIN CONEXIÓN", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
-            }
-        }
-
-        Spacer(Modifier.height(28.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Biblioteca", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.weight(1f))
-            Text("0 canciones", color = Muted, fontSize = 11.sp)
-        }
-        Spacer(Modifier.height(14.dp))
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Panel)
-                .padding(vertical = 22.dp, horizontal = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+                    .align(Alignment.Center)
+                    .size(128.dp)
+                    .clip(RoundedCornerShape(34.dp))
+                    .background(Violet.copy(alpha = 0.16f))
+            )
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(17.dp))
-                    .background(Color(0xFF282034)),
+                    .align(Alignment.Center)
+                    .size(88.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(Violet)
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(Panel)
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(18.dp)
+                    .size(18.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(SoftViolet)
+            )
+            Text(
+                if (isPlaying) "REPRODUCIENDO" else "LISTO PARA SONAR",
+                modifier = Modifier.align(Alignment.BottomStart).padding(18.dp),
+                color = SoftViolet,
+                fontSize = 9.sp,
+                letterSpacing = 1.8.sp
+            )
+        }
+
+        Spacer(Modifier.height(22.dp))
+        Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Text(artist, color = Muted, fontSize = 12.sp, maxLines = 1)
+        Spacer(Modifier.height(12.dp))
+
+        Slider(
+            value = if (duration > 0f) position.coerceIn(0f, duration) else 0f,
+            onValueChange = { position = it },
+            onValueChangeFinished = {
+                if (duration > 0f) controller?.seekTo(position.toLong())
+            },
+            valueRange = 0f..duration.coerceAtLeast(1f),
+            enabled = controller != null && duration > 0f
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(formatTime(position), color = Muted, fontSize = 10.sp)
+            Text(formatTime(duration), color = Muted, fontSize = 10.sp)
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = {
+                    controller?.let { player ->
+                        player.seekTo((player.currentPosition - 10_000L).coerceAtLeast(0L))
+                    }
+                },
+                enabled = controller != null
+            ) {
+                Text("−10", color = SoftViolet, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.size(18.dp))
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .clip(CircleShape)
+                    .background(Violet)
+                    .clickable {
+                        controller?.let {
+                            if (it.isPlaying) it.pause() else it.play()
+                        }
+                    },
                 contentAlignment = Alignment.Center
             ) {
-                Text("♪", color = SoftViolet, fontSize = 27.sp)
+                Text(if (isPlaying) "Ⅱ" else "▶", color = Color.White, fontSize = 24.sp)
             }
-            Spacer(Modifier.height(12.dp))
-            Text("Aquí empieza tu música", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(5.dp))
-            Text("En la siguiente fase buscaremos tus archivos
-de audio y construiremos tu biblioteca.", color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            Spacer(Modifier.size(18.dp))
+            IconButton(
+                onClick = {
+                    controller?.let { player ->
+                        val end = player.duration.takeIf { it > 0L } ?: Long.MAX_VALUE
+                        player.seekTo((player.currentPosition + 10_000L).coerceAtMost(end))
+                    }
+                },
+                enabled = controller != null
+            ) {
+                Text("+10", color = SoftViolet, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Panel)
+                .clickable { audioPicker.launch(arrayOf("audio/*")) }
+                .padding(vertical = 17.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("+   ELEGIR ARCHIVO DE AUDIO", color = SoftViolet, fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(Modifier.weight(1f))
@@ -201,6 +342,11 @@ de audio y construiremos tu biblioteca.", color = Muted, fontSize = 11.sp, lineH
             }
         }
     }
+}
+
+private fun formatTime(milliseconds: Float): String {
+    val totalSeconds = (milliseconds / 1000f).toInt().coerceAtLeast(0)
+    return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
 }
 
 @Composable
