@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -216,8 +219,8 @@ private fun MusicLibraryScreen(controller: Player?) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Ink).padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(24.dp))
+    Column(Modifier.fillMaxSize().background(Ink).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             GeometricMark()
             Column(Modifier.padding(start = 12.dp)) {
@@ -225,7 +228,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Text("TU MÚSICA. TU ESPACIO.", color = Muted, fontSize = 8.sp, letterSpacing = 2.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("0.1.0.005", color = Muted, fontSize = 10.sp)
+            Text("0.1.0.006", color = Muted, fontSize = 10.sp)
             Spacer(Modifier.size(12.dp))
             Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { refreshToken++ }, contentAlignment = Alignment.Center) {
                 Text("↻", color = SoftViolet, fontSize = 20.sp)
@@ -236,10 +239,10 @@ private fun MusicLibraryScreen(controller: Player?) {
             }
         }
 
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(20.dp))
         Text("TU COLECCIÓN", color = SoftViolet, fontSize = 9.sp, letterSpacing = 2.4.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(5.dp))
-        Text("Toda tu música.\nEn un solo lugar.", color = White, fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+        Text("Toda tu música.\nEn un solo lugar.", color = White, fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
 
         Row(
@@ -374,7 +377,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Column {
                     Text("Actualizaciones de eShokMusic", color = SoftViolet, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    Text("Versión instalada: 0.1.0.005", color = Muted, fontSize = 11.sp)
+                    Text("Versión instalada: 0.1.0.006", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(10.dp))
                     Text(updateStatus, color = White, fontSize = 12.sp, lineHeight = 18.sp)
                     if (updateBusy) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = SoftViolet) }
@@ -390,7 +393,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                         updateScope.launch {
                             updateBusy = true
                             updateStatus = "Buscando una versión nueva en GitHub..."
-                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.005") }
+                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.006") }
                                 .onSuccess { result ->
                                     if (result.apkFile == null) updateStatus = "Ya tienes la versión más reciente: " + result.latestVersion + "."
                                     else { downloadedApk = result.apkFile; updateStatus = "Versión " + result.latestVersion + " disponible. APK descargado y listo para instalar." }
@@ -474,12 +477,7 @@ private fun PlayerDock(
             Text(if (isPlaying) "Ⅱ" else "▶", color = White, fontSize = 18.sp, modifier = Modifier.clickable(onClick = onToggle).padding(horizontal = 8.dp))
             Text("›", color = SoftViolet, fontSize = 25.sp, modifier = Modifier.clickable(onClick = onNext).padding(start = 8.dp))
         }
-        Slider(
-            value = if (duration > 0f) position.coerceIn(0f, duration) else 0f,
-            onValueChange = onSeek,
-            valueRange = 0f..duration.coerceAtLeast(1f),
-            enabled = duration > 0f
-        )
+        PolarTimeline(position, duration, onSeek, Modifier.fillMaxWidth(), 30.dp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatTime(position), color = Muted, fontSize = 9.sp)
             Text(formatTime(duration), color = Muted, fontSize = 9.sp)
