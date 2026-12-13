@@ -42,11 +42,24 @@ object AppUpdater {
                 }
                 val assets = release.optJSONArray("assets") ?: error("La publicación no contiene APK.")
                 var downloadUrl: String? = null
+                // Prefer the permanently signed release APK over any legacy debug APK.
                 for (index in 0 until assets.length()) {
                     val asset = assets.getJSONObject(index)
-                    if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
+                    if (asset.optString("name") == "app-release.apk") {
                         downloadUrl = asset.optString("browser_download_url")
                         break
+                    }
+                }
+                if (downloadUrl == null) {
+                    for (index in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(index)
+                        val name = asset.optString("name")
+                        if (name.endsWith(".apk", ignoreCase = true) &&
+                            !name.contains("debug", ignoreCase = true)
+                        ) {
+                            downloadUrl = asset.optString("browser_download_url")
+                            break
+                        }
                     }
                 }
                 val assetUrl = downloadUrl ?: error("La publicación todavía no tiene APK.")
