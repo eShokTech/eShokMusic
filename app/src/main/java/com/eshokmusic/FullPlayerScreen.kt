@@ -274,15 +274,21 @@ internal fun PolarTimeline(
 
 @Composable
 private fun PlayerAction(symbol: String, label: String, onClick: () -> Unit, size: Int) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier
-        .clip(RoundedCornerShape(15.dp)).background(Color.White.copy(alpha = 0.045f))
-        .clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 9.dp)) {
-        Text(symbol, color = PlayerWhite, fontSize = size.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(5.dp))
-        Text(label, color = PlayerMuted, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(58.dp)) {
+        Box(
+            Modifier.size(54.dp, 60.dp).clip(RoundedCornerShape(19.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFB99AF3), Color(0xFF68459E), Color(0xFF39264F))))
+                .clickable(onClick = onClick).padding(2.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(17.dp)).background(Color(0xFF17121F)), contentAlignment = Alignment.Center) {
+                Text(symbol, color = PlayerLilac, fontSize = size.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = PlayerMuted, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, maxLines = 1)
     }
 }
-
 private fun playerTime(milliseconds: Float): String {
     val seconds = (milliseconds / 1000f).toInt().coerceAtLeast(0)
     return "%d:%02d".format(seconds / 60, seconds % 60)
