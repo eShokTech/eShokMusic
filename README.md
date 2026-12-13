@@ -20,10 +20,18 @@ Reproductor de música local para Android. Experiencia premium, minimalista, geo
 - **0.1.0.001:** arquitectura Android y primera base visual.
 - **0.1.0.002:** motor Media3, MediaSession y controles de reproducción.
 - **0.1.0.003:** biblioteca local con MediaStore, canciones, álbumes, carpetas y búsqueda.
+- **0.1.0.004:** configuración con actualizaciones directas desde GitHub Releases e instalación guiada del APK.
 - **Fase 3:** cola avanzada, listas de reproducción y persistencia de sesión.
 - **Fase 4:** ecualizador y visualizador.
 - **Fase 5:** letras LRC y crossfade.
 - **Fase 6:** pruebas en dispositivos, optimización y publicación.
+
+## Estado de 0.1.0.004
+
+- Consulta la versión más reciente desde GitHub Releases.
+- Descarga el APK oficial publicado por el workflow de GitHub Actions.
+- Abre el instalador del sistema Android; la instalación siempre requiere confirmación del usuario.
+- GitHub Actions compila el APK y lo adjunta automáticamente a la publicación de cada rama `release/**`.
 
 ## Estado de 0.1.0.003
 
