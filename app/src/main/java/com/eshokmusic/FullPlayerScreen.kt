@@ -170,7 +170,7 @@ internal fun FullPlayerScreen(
 }
 
 @Composable
-private fun AnimatedAlbumArtwork(artworkUri: String?, size: Dp, isPlaying: Boolean) {
+internal fun AnimatedAlbumArtwork(artworkUri: String?, size: Dp, isPlaying: Boolean) {
     val context = LocalContext.current
     var bitmap by remember(artworkUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
     LaunchedEffect(artworkUri) {
@@ -196,7 +196,7 @@ private fun AnimatedAlbumArtwork(artworkUri: String?, size: Dp, isPlaying: Boole
         contentAlignment = Alignment.Center
     ) {
         if (bitmap != null) {
-            Image(bitmap!!.asImageBitmap(), contentDescription = "Carátula de $title", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Image(bitmap!!.asImageBitmap(), contentDescription = "Carátula de canción", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.2f)))))
         } else {
             Box(Modifier.size(size * 0.72f).clip(CircleShape).background(Color(0xFF17111F).copy(alpha = 0.88f)))
