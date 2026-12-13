@@ -12,8 +12,8 @@ android {
         applicationId = "com.eshokmusic"
         minSdk = 29
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.1.0.006"
+        versionCode = 7
+        versionName = "0.1.0.007"
     }
 
     signingConfigs {
