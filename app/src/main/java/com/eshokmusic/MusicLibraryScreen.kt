@@ -241,7 +241,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Text("TU MÚSICA. TU ESPACIO.", color = Muted, fontSize = 8.sp, letterSpacing = 2.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("0.1.0.007", color = Muted, fontSize = 9.sp)
+            Text("0.1.0.008", color = Muted, fontSize = 9.sp)
             Spacer(Modifier.size(12.dp))
             Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { refreshToken++ }, contentAlignment = Alignment.Center) {
                 Text("↻", color = SoftViolet, fontSize = 20.sp)
@@ -402,7 +402,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Column {
                     Text("Actualizaciones de eShokMusic", color = SoftViolet, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    Text("Versión instalada: 0.1.0.007", color = Muted, fontSize = 11.sp)
+                    Text("Versión instalada: 0.1.0.008", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(10.dp))
                     Text(updateStatus, color = White, fontSize = 12.sp, lineHeight = 18.sp)
                     if (updateBusy) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = SoftViolet) }
@@ -418,7 +418,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                         updateScope.launch {
                             updateBusy = true
                             updateStatus = "Buscando una versión nueva en GitHub..."
-                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.007") }
+                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.008") }
                                 .onSuccess { result ->
                                     if (result.apkFile == null) updateStatus = "Ya tienes la versión más reciente: " + result.latestVersion + "."
                                     else { downloadedApk = result.apkFile; updateStatus = "Versión " + result.latestVersion + " disponible. APK descargado y listo para instalar." }
