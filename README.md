@@ -57,3 +57,10 @@ Reproductor de música local para Android. Experiencia premium, minimalista, geo
 2. Sin publicidad ni telemetría innecesaria.
 3. Arquitectura modular y pruebas para la lógica importante.
 4. Fluidez, accesibilidad y consumo razonable de batería.
+
+
+## 0.1.0.005
+
+- Nuevo reproductor a pantalla completa con carátula visual, barra de progreso y búsqueda por posición.
+- Controles de anterior, siguiente, pausa/reproducción y saltos de 10 segundos.
+- Controles multimedia del sistema desde la notificación y pantalla de bloqueo mediante MediaSession.
