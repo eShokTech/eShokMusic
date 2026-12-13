@@ -135,6 +135,7 @@ private fun MusicLibraryScreen(controller: Player?) {
     var selectedAlbumId by remember { mutableStateOf<Long?>(null) }
     var selectedFolder by remember { mutableStateOf<String?>(null) }
     var isPlaying by remember(controller) { mutableStateOf(controller?.isPlaying == true) }
+    var hasMediaItem by remember(controller) { mutableStateOf((controller?.mediaItemCount ?: 0) > 0) }
     var currentTitle by remember(controller) { mutableStateOf(controller?.mediaMetadata?.title?.toString() ?: "Nada está sonando") }
     var currentArtist by remember(controller) { mutableStateOf(controller?.mediaMetadata?.artist?.toString() ?: "Selecciona una canción") }
     var duration by remember(controller) { mutableFloatStateOf(0f) }
