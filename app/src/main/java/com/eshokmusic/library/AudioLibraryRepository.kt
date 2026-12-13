@@ -7,7 +7,7 @@ import android.provider.MediaStore
 object AudioLibraryRepository {
 
     fun loadTracks(context: Context): List<AudioTrack> {
-        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
