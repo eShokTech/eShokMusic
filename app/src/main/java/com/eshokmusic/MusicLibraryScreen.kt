@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,11 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -76,6 +83,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.math.sin
 import com.eshokmusic.update.AppUpdater
 
 class MainActivity : ComponentActivity() {
@@ -253,27 +261,8 @@ private fun MusicLibraryScreen(controller: Player?) {
             }
         }
 
-        Spacer(Modifier.height(18.dp))
-        Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF39264F), Color(0xFF1C1725), Color(0xFF17131D))))
-                .padding(18.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("TU MÚSICA, SIN LÍMITES", color = SoftViolet, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Spacer(Modifier.height(9.dp))
-                    Text("Tu colección.\nTu propio ritmo.", color = White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(9.dp))
-                    Text("${tracks.size} canciones en tu dispositivo", color = Muted, fontSize = 10.sp)
-                }
-                Box(Modifier.size(92.dp).clip(RoundedCornerShape(24.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFFB99AF3), Color(0xFF65429D), Color(0xFF332342)))),
-                    contentAlignment = Alignment.Center) {
-                    Text("♫", color = Color.White, fontSize = 54.sp, fontWeight = FontWeight.Light)
-                }
-            }
-        }
+        Spacer(Modifier.height(15.dp))
+        AuroraHeader(tracks.size)
         Spacer(Modifier.height(15.dp))
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Panel).padding(horizontal = 14.dp, vertical = 13.dp),
@@ -555,6 +544,45 @@ private fun EmptySearch() {
 private fun ActionPill(label: String, onClick: () -> Unit) {
     Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Violet).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp)) {
         Text(label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+    }
+}
+
+@Composable
+private fun AuroraHeader(trackCount: Int) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "homeAurora")
+    val phase by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(6200, easing = androidx.compose.animation.core.LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "auroraPhase"
+    )
+    Box(Modifier.fillMaxWidth().height(94.dp).clip(RoundedCornerShape(22.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF21192D), Color(0xFF121019))))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val colors = listOf(Color(0xFF9B6DE2), Color(0xFF56BDA9), Color(0xFF7C65D8))
+            colors.forEachIndexed { index, color ->
+                val path = Path()
+                val base = size.height * (0.48f + index * 0.12f)
+                for (step in 0..48) {
+                    val x = size.width * step / 48f
+                    val wave = sin(step * 0.13f + phase * 6.28f + index * 1.6f) * size.height * 0.20f
+                    val y = base + wave
+                    if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.lineTo(size.width, size.height)
+                path.lineTo(0f, size.height)
+                path.close()
+                drawPath(path, Brush.verticalGradient(listOf(color.copy(alpha = 0.025f), color.copy(alpha = 0.17f), Color.Transparent)))
+            }
+        }
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 18.dp)) {
+            Text("TU BIBLIOTECA", color = SoftViolet, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp)
+            Spacer(Modifier.height(5.dp))
+            Text("$trackCount canciones", color = White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Tu música, bajo tus propias luces.", color = Muted, fontSize = 10.sp)
+        }
+        Text("✦", Modifier.align(Alignment.CenterEnd).padding(end = 22.dp), color = SoftViolet, fontSize = 25.sp)
     }
 }
 
