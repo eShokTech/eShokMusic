@@ -65,4 +65,4 @@ Crear un reproductor de audio centrado en la biblioteca local del usuario. La ex
 
 ## Estado
 
-Proyecto iniciado. El repositorio comienza con la especificación funcional y técnica; la implementación se incorporará por fases verificables.
+**Versión actual: 0.1.0.001**\n\n- Fase 0 iniciada: estructura Android con Kotlin y Jetpack Compose.\n- Tema oscuro premium y primera pantalla de biblioteca.\n- Identidad geométrica inicial y navegación visual base.\n- Android 10+ (API 29), Java 17 y configuración Gradle versionada.\n- El motor de audio y el escaneo de archivos se implementarán en las siguientes iteraciones.
