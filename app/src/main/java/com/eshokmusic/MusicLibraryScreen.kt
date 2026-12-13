@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -140,6 +141,7 @@ private fun MusicLibraryScreen(controller: Player?) {
     var hasMediaItem by remember(controller) { mutableStateOf((controller?.mediaItemCount ?: 0) > 0) }
     var currentTitle by remember(controller) { mutableStateOf(controller?.mediaMetadata?.title?.toString() ?: "Nada está sonando") }
     var currentArtist by remember(controller) { mutableStateOf(controller?.mediaMetadata?.artist?.toString() ?: "Selecciona una canción") }
+    var currentArtworkUri by remember(controller) { mutableStateOf(controller?.mediaMetadata?.artworkUri?.toString()) }
     var duration by remember(controller) { mutableFloatStateOf(0f) }
     var position by remember(controller) { mutableFloatStateOf(0f) }
     var showUpdateSettings by remember { mutableStateOf(false) }
