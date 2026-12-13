@@ -1,6 +1,7 @@
 package com.eshokmusic
 
 import android.content.ComponentName
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -87,7 +88,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        controllerFuture?.let(MediaController::releaseFuture)
+        controllerFuture?.let { future -> MediaController.releaseFuture(future) }
         controllerFuture = null
         controllerState.value = null
         super.onStop()
@@ -145,6 +146,12 @@ private fun MusicHomeScreen(controller: Player?) {
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null && controller != null) {
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
             val displayName = uri.lastPathSegment
                 ?.substringAfterLast('/')
                 ?.substringAfterLast(':')
