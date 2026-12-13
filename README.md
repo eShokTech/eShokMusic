@@ -74,3 +74,13 @@ Reproductor de música local para Android. Experiencia premium, minimalista, geo
 - Nueva portada editorial en la biblioteca, navegación por pestañas minimalistas y tarjetas de canciones renovadas.
 - Mini reproductor flotante con controles circulares y línea de tiempo de estrella polar.
 - Se conserva el motor de reproducción, notificación multimedia y firma permanente.
+
+
+## 0.1.0.008
+
+- Reproductor completo renovado con carátula real del álbum cuando está disponible y fallback gráfico cuando no existe.
+- Carátula con animación de pulso suave durante la reproducción.
+- Cierre del reproductor completo mediante gesto de deslizar hacia abajo desde la pestaña superior.
+- Línea de tiempo ondulada con estrella polar flotante y efecto de brillo animado.
+- Controles rediseñados con superficies circulares y jerarquía visual nueva.
+- El mini reproductor reutiliza la carátula del tema actual.
