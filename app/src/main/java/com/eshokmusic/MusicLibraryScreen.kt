@@ -430,21 +430,27 @@ private fun MusicLibraryScreen(controller: Player?) {
 @Composable
 private fun TrackRow(track: AudioTrack, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).clickable(onClick = onClick).padding(horizontal = 9.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Panel.copy(alpha = 0.72f))
+            .clickable(onClick = onClick).padding(horizontal = 11.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GeometricAlbumArt(track.albumId.toInt(), 46)
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(track.title, color = White, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(3.dp))
-            Text("${track.artist}  ·  ${track.album}", color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF7654B6), Color(0xFF30233F)))),
+            contentAlignment = Alignment.Center) {
+            Text("♫", color = SoftViolet, fontSize = 25.sp)
         }
-        Text(formatTime(track.durationMs.toFloat()), color = Muted, fontSize = 10.sp)
-        Spacer(Modifier.size(7.dp))
-        Text("▶", color = SoftViolet, fontSize = 12.sp)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(track.title, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(4.dp))
+            Text(track.artist, color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(formatTime(track.durationMs.toFloat()), color = Muted, fontSize = 9.sp)
+            Spacer(Modifier.height(5.dp))
+            Text("▶", color = SoftViolet, fontSize = 11.sp)
+        }
     }
 }
-
 @Composable
 private fun AlbumRow(album: AudioAlbum, onClick: () -> Unit) {
     Row(
@@ -484,25 +490,32 @@ private fun PlayerDock(
     onToggle: () -> Unit, onSeek: (Float) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit,
     onExpand: () -> Unit
 ) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(PanelRaised).padding(horizontal = 14.dp, vertical = 11.dp)) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF332441), Color(0xFF1C1725))))
+            .clickable(onClick = onExpand).padding(horizontal = 13.dp, vertical = 11.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clickable(onClick = onExpand)) { GeometricAlbumArt(title.hashCode(), 42) }
-            Column(Modifier.weight(1f).padding(start = 10.dp).clickable(onClick = onExpand)) {
-                Text(title, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(artist, color = Muted, fontSize = 9.sp, maxLines = 1)
+            Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFB18DEB), Color(0xFF65439C)))),
+                contentAlignment = Alignment.Center) {
+                Text("♫", color = Color.White, fontSize = 24.sp)
             }
-            Text("‹", color = SoftViolet, fontSize = 25.sp, modifier = Modifier.clickable(onClick = onPrevious).padding(horizontal = 8.dp))
-            Text(if (isPlaying) "Ⅱ" else "▶", color = White, fontSize = 18.sp, modifier = Modifier.clickable(onClick = onToggle).padding(horizontal = 8.dp))
-            Text("›", color = SoftViolet, fontSize = 25.sp, modifier = Modifier.clickable(onClick = onNext).padding(start = 8.dp))
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text("REPRODUCIENDO AHORA", color = SoftViolet, fontSize = 7.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(3.dp))
+                Text(title, color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(artist, color = Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).clickable(onClick = onPrevious), contentAlignment = Alignment.Center) { Text("‹", color = White, fontSize = 22.sp) }
+            Spacer(Modifier.size(5.dp))
+            Box(Modifier.size(39.dp).clip(CircleShape).background(SoftViolet).clickable(onClick = onToggle), contentAlignment = Alignment.Center) { Text(if (isPlaying) "Ⅱ" else "▶", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.size(5.dp))
+            Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).clickable(onClick = onNext), contentAlignment = Alignment.Center) { Text("›", color = White, fontSize = 22.sp) }
         }
-        PolarTimeline(position, duration, onSeek, Modifier.fillMaxWidth(), 30.dp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatTime(position), color = Muted, fontSize = 9.sp)
-            Text(formatTime(duration), color = Muted, fontSize = 9.sp)
-        }
+        PolarTimeline(position, duration, onSeek, Modifier.fillMaxWidth(), 25.dp)
     }
 }
-
 @Composable
 private fun PermissionPrompt(onGrant: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
