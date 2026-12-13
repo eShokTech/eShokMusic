@@ -173,11 +173,13 @@ private fun MusicLibraryScreen(controller: Player?) {
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 currentTitle = mediaMetadata.title?.toString() ?: "Audio sin título"
                 currentArtist = mediaMetadata.artist?.toString() ?: "Artista desconocido"
+                currentArtworkUri = mediaMetadata.artworkUri?.toString()
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 hasMediaItem = mediaItem != null || (controller?.mediaItemCount ?: 0) > 0
                 currentTitle = mediaItem?.mediaMetadata?.title?.toString() ?: "Audio sin título"
                 currentArtist = mediaItem?.mediaMetadata?.artist?.toString() ?: "Artista desconocido"
+                currentArtworkUri = mediaItem?.mediaMetadata?.artworkUri?.toString()
             }
         }
         controller?.addListener(listener)
@@ -215,6 +217,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                         .setTitle(song.title)
                         .setArtist(song.artist)
                         .setAlbumTitle(song.album)
+                        .setArtworkUri(Uri.parse("content://media/external/audio/albumart/${song.albumId}"))
                         .build()
                 )
                 .build()
