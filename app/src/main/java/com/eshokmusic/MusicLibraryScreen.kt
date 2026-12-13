@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -234,7 +235,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Text("TU MÚSICA. TU ESPACIO.", color = Muted, fontSize = 8.sp, letterSpacing = 2.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("0.1.0.006", color = Muted, fontSize = 10.sp)
+            Text("0.1.0.007", color = Muted, fontSize = 9.sp)
             Spacer(Modifier.size(12.dp))
             Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { refreshToken++ }, contentAlignment = Alignment.Center) {
                 Text("↻", color = SoftViolet, fontSize = 20.sp)
@@ -245,14 +246,30 @@ private fun MusicLibraryScreen(controller: Player?) {
             }
         }
 
-        Spacer(Modifier.height(20.dp))
-        Text("TU COLECCIÓN", color = SoftViolet, fontSize = 9.sp, letterSpacing = 2.4.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(5.dp))
-        Text("Toda tu música.\nEn un solo lugar.", color = White, fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(20.dp))
-
+        Spacer(Modifier.height(18.dp))
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF39264F), Color(0xFF1C1725), Color(0xFF17131D))))
+                .padding(18.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("TU MÚSICA, SIN LÍMITES", color = SoftViolet, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(9.dp))
+                    Text("Tu colección.\\nTu propio ritmo.", color = White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(9.dp))
+                    Text("${tracks.size} canciones en tu dispositivo", color = Muted, fontSize = 10.sp)
+                }
+                Box(Modifier.size(92.dp).clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFFB99AF3), Color(0xFF65429D), Color(0xFF332342)))),
+                    contentAlignment = Alignment.Center) {
+                    Text("♫", color = Color.White, fontSize = 54.sp, fontWeight = FontWeight.Light)
+                }
+            }
+        }
+        Spacer(Modifier.height(15.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).padding(horizontal = 15.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Panel).padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("⌕", color = SoftViolet, fontSize = 22.sp)
@@ -261,38 +278,29 @@ private fun MusicLibraryScreen(controller: Player?) {
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                textStyle = TextStyle(color = White, fontSize = 14.sp),
+                textStyle = TextStyle(color = White, fontSize = 13.sp),
                 modifier = Modifier.weight(1f),
                 decorationBox = { inner ->
-                    if (query.isEmpty()) Text("Buscar canciones, artistas o álbumes", color = Muted, fontSize = 12.sp)
+                    if (query.isEmpty()) Text("Buscar en tu biblioteca", color = Muted, fontSize = 12.sp)
                     inner()
                 }
             )
             if (query.isNotEmpty()) Text("×", color = Muted, modifier = Modifier.clickable { query = "" }, fontSize = 19.sp)
         }
-
-        Spacer(Modifier.height(17.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Spacer(Modifier.height(15.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
             listOf("Canciones", "Álbumes", "Carpetas").forEachIndexed { index, label ->
                 val selected = selectedTab == index
-                Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
-                        .background(if (selected) Violet else Panel)
-                        .clickable {
-                            selectedTab = index
-                            selectedAlbumId = null
-                            selectedFolder = null
-                        }.padding(horizontal = 4.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(label, color = if (selected) Color.White else Muted, fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.clickable { selectedTab = index; selectedAlbumId = null; selectedFolder = null }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(label, color = if (selected) White else Muted, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                    Spacer(Modifier.height(7.dp))
+                    Box(Modifier.width(if (selected) 25.dp else 8.dp).height(3.dp).clip(CircleShape).background(if (selected) Violet else Color.Transparent))
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.End) {
+            Spacer(Modifier.weight(1f))
             Text("${tracks.size} pistas", color = Muted, fontSize = 9.sp)
         }
+        Spacer(Modifier.height(8.dp))
 
         if (selectedAlbumId != null || selectedFolder != null) {
             Spacer(Modifier.height(10.dp))
@@ -387,7 +395,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Column {
                     Text("Actualizaciones de eShokMusic", color = SoftViolet, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    Text("Versión instalada: 0.1.0.006", color = Muted, fontSize = 11.sp)
+                    Text("Versión instalada: 0.1.0.007", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(10.dp))
                     Text(updateStatus, color = White, fontSize = 12.sp, lineHeight = 18.sp)
                     if (updateBusy) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = SoftViolet) }
@@ -403,7 +411,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                         updateScope.launch {
                             updateBusy = true
                             updateStatus = "Buscando una versión nueva en GitHub..."
-                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.006") }
+                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.007") }
                                 .onSuccess { result ->
                                     if (result.apkFile == null) updateStatus = "Ya tienes la versión más reciente: " + result.latestVersion + "."
                                     else { downloadedApk = result.apkFile; updateStatus = "Versión " + result.latestVersion + " disponible. APK descargado y listo para instalar." }
