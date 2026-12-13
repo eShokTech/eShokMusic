@@ -224,7 +224,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Text("TU MÚSICA. TU ESPACIO.", color = Muted, fontSize = 8.sp, letterSpacing = 2.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("0.1.0.003", color = Muted, fontSize = 10.sp)
+            Text("0.1.0.004", color = Muted, fontSize = 10.sp)
             Spacer(Modifier.size(12.dp))
             Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { refreshToken++ }, contentAlignment = Alignment.Center) {
                 Text("↻", color = SoftViolet, fontSize = 20.sp)
