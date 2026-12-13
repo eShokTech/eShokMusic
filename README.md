@@ -1,68 +1,58 @@
 # eShokMusic
 
-Reproductor de música local para Android, diseñado para ofrecer una experiencia rápida, elegante y sin publicidad.
+Reproductor de música local para Android. Experiencia premium, minimalista, geométrica y sin publicidad.
 
-## Objetivo
+## Identidad
 
-Crear un reproductor de audio centrado en la biblioteca local del usuario. La experiencia principal debe funcionar sin conexión a Internet y sin depender de servicios de streaming.
+- Tema oscuro: negro profundo y superficies grafito.
+- Violeta principal: `#6C4AB6`.
+- Violeta claro: `#CBB9E8`.
+- Geometría distintiva, espacios limpios y controles directos.
 
-## Plataforma y tecnología
+## Plataforma
 
 - Android 10 o superior (API 29).
-- Kotlin.
-- Jetpack Compose.
+- Kotlin + Jetpack Compose.
+- Java 17.
 - AndroidX Media3 / ExoPlayer.
-- MediaSession para controles del sistema, notificaciones y dispositivos externos.
-- MediaStore y Storage Access Framework para descubrir y seleccionar música local.
-- Room para datos persistentes de biblioteca y listas; DataStore para preferencias.
-
-## Identidad visual
-
-- Tema oscuro como base.
-- Negro profundo con acentos violeta.
-- Color violeta principal: `#6C4AB6`.
-- Violeta claro: `#CBB9E8`.
-- Interfaz minimalista, fluida y consistente.
-
-## Funciones previstas
-
-### Núcleo
-- Escaneo de música local y actualización de biblioteca.
-- Reproducción, pausa, anterior, siguiente y búsqueda dentro de la pista.
-- Cola de reproducción y reproducción aleatoria/repetición.
-- Controles desde notificación, pantalla bloqueada y auriculares.
-- Persistencia de la última canción y posición de reproducción.
-
-### Biblioteca
-- Canciones, álbumes, artistas y carpetas.
-- Búsqueda local.
-- Listas de reproducción.
-- Portadas y metadatos disponibles en archivos locales.
-
-### Experiencia de audio
-- Ecualizador.
-- Visualizador de audio.
-- Letras locales (LRC).
-- Crossfade configurable.
-
-## Principios del proyecto
-
-1. Primero reproducción estable y biblioteca local.
-2. No introducir funciones en línea en la primera versión.
-3. No incluir publicidad ni telemetría innecesaria.
-4. Mantener una arquitectura modular y pruebas para la lógica importante.
-5. Priorizar fluidez, accesibilidad y consumo razonable de batería.
+- MediaSession para integración con controles multimedia del sistema.
 
 ## Roadmap
 
-- **Fase 0:** arquitectura, estructura Android y configuración de compilación.
-- **Fase 1:** motor de reproducción, servicio en primer plano y MediaSession.
-- **Fase 2:** biblioteca local, permisos y navegación.
+- **Fase 0:** arquitectura y base Android.
+- **Fase 1:** motor de reproducción, servicio multimedia y controles.
+- **Fase 2:** biblioteca local, MediaStore y navegación.
 - **Fase 3:** cola, listas, búsqueda y persistencia.
 - **Fase 4:** ecualizador y visualizador.
 - **Fase 5:** letras LRC y crossfade.
 - **Fase 6:** pruebas en dispositivos, optimización y publicación.
 
-## Estado
+## Estado de la versión 0.1.0.002
 
-**Versión actual: 0.1.0.001**\n\n- Fase 0 iniciada: estructura Android con Kotlin y Jetpack Compose.\n- Tema oscuro premium y primera pantalla de biblioteca.\n- Identidad geométrica inicial y navegación visual base.\n- Android 10+ (API 29), Java 17 y configuración Gradle versionada.\n- El motor de audio y el escaneo de archivos se implementarán en las siguientes iteraciones.
+### Fase 0
+- Estructura Android con Kotlin y Jetpack Compose.
+- Tema oscuro premium y marca geométrica inicial.
+- Configuración Gradle, Java 17 y Android API 29+.
+
+### Fase 1
+- Motor AndroidX Media3 / ExoPlayer.
+- `MediaSessionService` para reproducción fuera de la pantalla principal.
+- Integración de sesión multimedia con notificación y controles del sistema.
+- Gestión automática de audio focus.
+- Pausa al desconectar auriculares o cambiar la salida de audio.
+- Wake mode local para mantener la reproducción durante la pantalla apagada.
+- Selector del sistema para abrir archivos `audio/*`.
+- Permiso persistente de lectura del archivo seleccionado.
+- Reproducir, pausar, buscar posición y saltar 10 segundos.
+- Indicador de progreso y duración.
+
+## Alcance que sigue pendiente
+
+La selección individual de archivos ya permite probar el motor. La biblioteca automática con MediaStore, navegación real por canciones/álbumes/carpetas, cola de reproducción y recuperación de la última sesión corresponden a las fases 2 y 3.
+
+## Principios
+
+1. Reproducción local como función central y sin conexión.
+2. Sin publicidad ni telemetría innecesaria.
+3. Arquitectura modular y pruebas para la lógica importante.
+4. Fluidez, accesibilidad y consumo razonable de batería.
