@@ -33,7 +33,7 @@ jobs:
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eShokMusic-0.1.0.004-debug
+          name: eShokMusic-0.1.0.005-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
