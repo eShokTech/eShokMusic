@@ -257,7 +257,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Column(Modifier.weight(1f)) {
                     Text("TU MÚSICA, SIN LÍMITES", color = SoftViolet, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.height(9.dp))
-                    Text("Tu colección.\\nTu propio ritmo.", color = White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Tu colección.\nTu propio ritmo.", color = White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
                     Text("${tracks.size} canciones en tu dispositivo", color = Muted, fontSize = 10.sp)
                 }
