@@ -66,3 +66,11 @@ Reproductor de música local para Android. Experiencia premium, minimalista, geo
 - Mini reproductor actualizado con el mismo indicador polar.
 - Ajustes de márgenes seguros, jerarquía visual, tamaños y distribución de pestañas en la biblioteca.
 - Se conserva el motor Media3, la MediaSession y todos los controles de reproducción.
+
+
+## 0.1.0.007
+
+- Se corrige la aparición tardía del mini reproductor: ahora se muestra al seleccionar una canción, sin salir y volver a entrar.
+- Nueva portada editorial en la biblioteca, navegación por pestañas minimalistas y tarjetas de canciones renovadas.
+- Mini reproductor flotante con controles circulares y línea de tiempo de estrella polar.
+- Se conserva el motor de reproducción, notificación multimedia y firma permanente.
