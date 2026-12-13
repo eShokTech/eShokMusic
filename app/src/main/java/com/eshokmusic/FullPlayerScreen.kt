@@ -252,8 +252,7 @@ internal fun PolarTimeline(
         }
         if (progress > 0f) drawPath(played, Brush.horizontalGradient(listOf(PlayerViolet, PlayerLilac)), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
         val starX = (inset + trackWidth * progress).coerceIn(inset, size.width - inset)
-        val starSegment = (progress * segments).toInt().coerceIn(0, segments)
-        val starY = centerY + sin(starSegment * 0.19f) * 2.2f.dp.toPx()
+        val starY = centerY + sin(progress * segments * 0.19f) * 2.2f.dp.toPx()
         drawLine(PlayerLilac.copy(alpha = 0.28f), androidx.compose.ui.geometry.Offset(starX, starY - 9.dp.toPx()), androidx.compose.ui.geometry.Offset(starX, starY), strokeWidth = 1.dp.toPx())
         drawCircle(PlayerLilac.copy(alpha = glow * 0.18f), radius = 16.dp.toPx(), center = androidx.compose.ui.geometry.Offset(starX, starY))
         drawCircle(PlayerLilac.copy(alpha = glow * 0.22f), radius = 10.dp.toPx(), center = androidx.compose.ui.geometry.Offset(starX, starY))
