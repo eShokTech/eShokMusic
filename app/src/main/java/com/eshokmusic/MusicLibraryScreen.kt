@@ -379,6 +379,7 @@ private fun MusicLibraryScreen(controller: Player?) {
         FullPlayerScreen(
             title = currentTitle,
             artist = currentArtist,
+            artworkUri = currentArtworkUri,
             isPlaying = isPlaying,
             position = position,
             duration = duration,
@@ -492,7 +493,7 @@ private fun FolderRow(folder: AudioFolder, onClick: () -> Unit) {
 
 @Composable
 private fun PlayerDock(
-    title: String, artist: String, isPlaying: Boolean, position: Float, duration: Float,
+    title: String, artist: String, artworkUri: String?, isPlaying: Boolean, position: Float, duration: Float,
     onToggle: () -> Unit, onSeek: (Float) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit,
     onExpand: () -> Unit
 ) {
