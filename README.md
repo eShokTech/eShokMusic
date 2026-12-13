@@ -59,8 +59,10 @@ Reproductor de música local para Android. Experiencia premium, minimalista, geo
 4. Fluidez, accesibilidad y consumo razonable de batería.
 
 
-## 0.1.0.005
+## 0.1.0.006
 
-- Nuevo reproductor a pantalla completa con carátula visual, barra de progreso y búsqueda por posición.
-- Controles de anterior, siguiente, pausa/reproducción y saltos de 10 segundos.
-- Controles multimedia del sistema desde la notificación y pantalla de bloqueo mediante MediaSession.
+- Rediseño adaptable del reproductor a pantalla completa para evitar recortes y desbordamientos en distintas resoluciones.
+- Nueva línea de tiempo táctil con estrella polar luminosa y animación de destello sutil.
+- Mini reproductor actualizado con el mismo indicador polar.
+- Ajustes de márgenes seguros, jerarquía visual, tamaños y distribución de pestañas en la biblioteca.
+- Se conserva el motor Media3, la MediaSession y todos los controles de reproducción.
