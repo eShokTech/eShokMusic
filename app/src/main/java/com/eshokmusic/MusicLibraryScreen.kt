@@ -226,6 +226,7 @@ private fun MusicLibraryScreen(controller: Player?) {
             hasMediaItem = true
             currentTitle = track.title
             currentArtist = track.artist
+            currentArtworkUri = "content://media/external/audio/albumart/${track.albumId}"
             player.setMediaItems(mediaItems, startIndex, 0L)
             player.prepare()
             player.play()
@@ -363,7 +364,7 @@ private fun MusicLibraryScreen(controller: Player?) {
 
         if (controller != null && hasMediaItem) {
             PlayerDock(
-                title = currentTitle, artist = currentArtist, isPlaying = isPlaying,
+                title = currentTitle, artist = currentArtist, artworkUri = currentArtworkUri, isPlaying = isPlaying,
                 position = position, duration = duration,
                 onToggle = { if (controller.isPlaying) controller.pause() else controller.play() },
                 onSeek = { controller.seekTo(it.toLong()) },
