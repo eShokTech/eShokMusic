@@ -26,10 +26,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +40,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +68,9 @@ import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import java.io.File
+import com.eshokmusic.update.AppUpdater
 
 class MainActivity : ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -130,6 +136,11 @@ private fun MusicLibraryScreen(controller: Player?) {
     var currentArtist by remember(controller) { mutableStateOf(controller?.mediaMetadata?.artist?.toString() ?: "Selecciona una canción") }
     var duration by remember(controller) { mutableFloatStateOf(0f) }
     var position by remember(controller) { mutableFloatStateOf(0f) }
+    var showUpdateSettings by remember { mutableStateOf(false) }
+    var updateStatus by remember { mutableStateOf("Consulta las actualizaciones oficiales publicadas en GitHub.") }
+    var updateBusy by remember { mutableStateOf(false) }
+    var downloadedApk by remember { mutableStateOf<File?>(null) }
+    val updateScope = rememberCoroutineScope()
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
@@ -217,6 +228,10 @@ private fun MusicLibraryScreen(controller: Player?) {
             Spacer(Modifier.size(12.dp))
             Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { refreshToken++ }, contentAlignment = Alignment.Center) {
                 Text("↻", color = SoftViolet, fontSize = 20.sp)
+            }
+            Spacer(Modifier.size(8.dp))
+            Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { showUpdateSettings = true }, contentAlignment = Alignment.Center) {
+                Text("⚙", color = SoftViolet, fontSize = 19.sp)
             }
         }
 
@@ -329,6 +344,46 @@ private fun MusicLibraryScreen(controller: Player?) {
             )
         } else Spacer(Modifier.height(12.dp))
         Spacer(Modifier.height(12.dp))
+    }
+
+    if (showUpdateSettings) {
+        AlertDialog(
+            onDismissRequest = { if (!updateBusy) showUpdateSettings = false },
+            containerColor = PanelRaised,
+            title = { Text("Configuración", color = White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text("Actualizaciones de eShokMusic", color = SoftViolet, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Versión instalada: 0.1.0.004", color = Muted, fontSize = 11.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text(updateStatus, color = White, fontSize = 12.sp, lineHeight = 18.sp)
+                    if (updateBusy) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = SoftViolet) }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !updateBusy, onClick = {
+                    val apk = downloadedApk
+                    if (apk != null && apk.exists()) {
+                        if (AppUpdater.canInstallPackages(context)) AppUpdater.install(context, apk)
+                        else { AppUpdater.requestInstallPermission(context); updateStatus = "Activa Permitir desde esta fuente y vuelve a pulsar Instalar actualización." }
+                    } else {
+                        updateScope.launch {
+                            updateBusy = true
+                            updateStatus = "Buscando una versión nueva en GitHub..."
+                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.004") }
+                                .onSuccess { result ->
+                                    if (result.apkFile == null) updateStatus = "Ya tienes la versión más reciente: " + result.latestVersion + "."
+                                    else { downloadedApk = result.apkFile; updateStatus = "Versión " + result.latestVersion + " disponible. APK descargado y listo para instalar." }
+                                }
+                                .onFailure { error -> updateStatus = error.message ?: "No se pudo consultar GitHub." }
+                            updateBusy = false
+                        }
+                    }
+                }) { Text(if (downloadedApk != null) "INSTALAR ACTUALIZACIÓN" else "BUSCAR ACTUALIZACIONES", color = SoftViolet) }
+            },
+            dismissButton = { TextButton(onClick = { showUpdateSettings = false }, enabled = !updateBusy) { Text("CERRAR", color = Muted) } }
+        )
     }
 }
 
