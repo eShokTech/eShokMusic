@@ -137,6 +137,7 @@ private fun MusicLibraryScreen(controller: Player?) {
     var duration by remember(controller) { mutableFloatStateOf(0f) }
     var position by remember(controller) { mutableFloatStateOf(0f) }
     var showUpdateSettings by remember { mutableStateOf(false) }
+    var showFullPlayer by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf("Consulta las actualizaciones oficiales publicadas en GitHub.") }
     var updateBusy by remember { mutableStateOf(false) }
     var downloadedApk by remember { mutableStateOf<File?>(null) }
@@ -224,7 +225,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Text("TU MÚSICA. TU ESPACIO.", color = Muted, fontSize = 8.sp, letterSpacing = 2.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("0.1.0.004", color = Muted, fontSize = 10.sp)
+            Text("0.1.0.005", color = Muted, fontSize = 10.sp)
             Spacer(Modifier.size(12.dp))
             Box(Modifier.size(38.dp).clip(CircleShape).background(Panel).clickable { refreshToken++ }, contentAlignment = Alignment.Center) {
                 Text("↻", color = SoftViolet, fontSize = 20.sp)
@@ -340,10 +341,28 @@ private fun MusicLibraryScreen(controller: Player?) {
                 onToggle = { if (controller.isPlaying) controller.pause() else controller.play() },
                 onSeek = { controller.seekTo(it.toLong()) },
                 onPrevious = { controller.seekToPreviousMediaItem() },
-                onNext = { controller.seekToNextMediaItem() }
+                onNext = { controller.seekToNextMediaItem() },
+                onExpand = { showFullPlayer = true }
             )
         } else Spacer(Modifier.height(12.dp))
         Spacer(Modifier.height(12.dp))
+    }
+
+    if (showFullPlayer && controller != null && controller.mediaItemCount > 0) {
+        FullPlayerScreen(
+            title = currentTitle,
+            artist = currentArtist,
+            isPlaying = isPlaying,
+            position = position,
+            duration = duration,
+            onClose = { showFullPlayer = false },
+            onToggle = { if (controller.isPlaying) controller.pause() else controller.play() },
+            onSeek = { controller.seekTo(it.toLong()) },
+            onPrevious = { controller.seekToPreviousMediaItem() },
+            onNext = { controller.seekToNextMediaItem() },
+            onBackTen = { controller.seekTo((controller.currentPosition - 10_000L).coerceAtLeast(0L)) },
+            onForwardTen = { controller.seekTo((controller.currentPosition + 10_000L).coerceAtMost(controller.duration.coerceAtLeast(0L))) }
+        )
     }
 
     if (showUpdateSettings) {
@@ -355,7 +374,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                 Column {
                     Text("Actualizaciones de eShokMusic", color = SoftViolet, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    Text("Versión instalada: 0.1.0.004", color = Muted, fontSize = 11.sp)
+                    Text("Versión instalada: 0.1.0.005", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(10.dp))
                     Text(updateStatus, color = White, fontSize = 12.sp, lineHeight = 18.sp)
                     if (updateBusy) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = SoftViolet) }
@@ -371,7 +390,7 @@ private fun MusicLibraryScreen(controller: Player?) {
                         updateScope.launch {
                             updateBusy = true
                             updateStatus = "Buscando una versión nueva en GitHub..."
-                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.004") }
+                            runCatching { AppUpdater.downloadLatest(context, "0.1.0.005") }
                                 .onSuccess { result ->
                                     if (result.apkFile == null) updateStatus = "Ya tienes la versión más reciente: " + result.latestVersion + "."
                                     else { downloadedApk = result.apkFile; updateStatus = "Versión " + result.latestVersion + " disponible. APK descargado y listo para instalar." }
@@ -441,12 +460,13 @@ private fun FolderRow(folder: AudioFolder, onClick: () -> Unit) {
 @Composable
 private fun PlayerDock(
     title: String, artist: String, isPlaying: Boolean, position: Float, duration: Float,
-    onToggle: () -> Unit, onSeek: (Float) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit
+    onToggle: () -> Unit, onSeek: (Float) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit,
+    onExpand: () -> Unit
 ) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(PanelRaised).padding(horizontal = 14.dp, vertical = 11.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GeometricAlbumArt(title.hashCode(), 42)
-            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Box(Modifier.clickable(onClick = onExpand)) { GeometricAlbumArt(title.hashCode(), 42) }
+            Column(Modifier.weight(1f).padding(start = 10.dp).clickable(onClick = onExpand)) {
                 Text(title, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(artist, color = Muted, fontSize = 9.sp, maxLines = 1)
             }
